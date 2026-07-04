@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Plata — decisiones de compra, venta e inversión</title>
+<style>
+  :root{
+    --bg:#F5F7FA;
+    --ink:#0F1F38;
+    --ink-soft:#5A6B85;
+    --panel:#FFFFFF;
+    --line:#E4E9F1;
+    --green:#0E9F6E;
+    --green-soft:#E6F6F0;
+    --red:#E5484D;
+    --red-soft:#FDECEC;
+    --amber:#E8A317;
+    --amber-soft:#FBF3E1;
+    --accent:#2563EB;
+    --accent-soft:#EAF0FE;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(15,31,56,.04), 0 8px 24px rgba(15,31,56,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    padding:24px 16px 64px;line-height:1.45;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  header.top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+  header.top h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
+  header.top h1 span{color:var(--green)}
+  .month{font-size:13px;color:var(--ink-soft);font-weight:500}
+
+  nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:4px;margin-bottom:20px;box-shadow:var(--shadow)}
+  nav.tabs button{flex:1;border:0;background:transparent;padding:9px 8px;border-radius:8px;
+    font-size:13.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:inherit;
+    transition:all .15s}
+  nav.tabs button.active{background:var(--ink);color:#fff}
+  nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .view{display:none}
+  .view.active{display:block}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:14px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px;
+    display:flex;align-items:center;gap:8px}
+  .card h2 .tag{font-size:11px;font-weight:600;color:var(--ink-soft);background:var(--bg);
+    padding:2px 8px;border-radius:20px;margin-left:auto}
+
+  /* Hero disponible */
+  .hero .label{font-size:12.5px;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .hero .big{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:2px 0 4px;line-height:1}
+  .hero .big.pos{color:var(--green)}
+  .hero .big.neg{color:var(--red)}
+  .hero .sub{font-size:13px;color:var(--ink-soft)}
+  .bar{height:10px;border-radius:20px;background:var(--bg);overflow:hidden;display:flex;margin:16px 0 10px}
+  .bar i{height:100%;display:block}
+  .bar .fijos{background:#94A3B8}
+  .bar .var{background:var(--amber)}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--ink-soft);flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+  /* inputs */
+  label.field{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px}
+  input,select{font-family:inherit;font-size:14px;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+  input:focus,select:focus{border-color:var(--accent);background:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:120px}
+  .add-row{display:flex;gap:8px;margin-top:10px}
+  .add-row input.name{flex:2}
+  .add-row input.amt{flex:1;min-width:90px}
+
+  button.btn{font-family:inherit;font-weight:600;font-size:13.5px;border:0;border-radius:10px;
+    padding:10px 16px;cursor:pointer;transition:filter .15s;white-space:nowrap}
+  button.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button.btn:hover{filter:brightness(.96)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.green{background:var(--green);color:#fff}
+  .btn.ghost{background:var(--bg);color:var(--ink)}
+  .btn.sm{padding:6px 10px;font-size:12px}
+
+  ul.list{list-style:none;margin-top:4px}
+  ul.list li{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  ul.list li:first-child{border-top:0}
+  ul.list .li-name{color:var(--ink);font-weight:500}
+  ul.list .li-amt{margin-left:auto;font-weight:600}
+  ul.list .li-date{font-size:11px;color:var(--ink-soft);font-weight:500}
+  .x{border:0;background:transparent;color:var(--ink-soft);cursor:pointer;font-size:18px;line-height:1;padding:0 2px}
+  .x:hover{color:var(--red)}
+  .empty{font-size:13px;color:var(--ink-soft);padding:10px 0;font-style:italic}
+  .total-line{display:flex;justify-content:space-between;font-size:13px;font-weight:700;
+    margin-top:10px;padding-top:10px;border-top:2px solid var(--ink)}
+
+  /* verdict */
+  .verdict{border-radius:14px;padding:18px;margin-top:16px;border:1px solid}
+  .verdict.go{background:var(--green-soft);border-color:#BFE8D8}
+  .verdict.cash{background:var(--accent-soft);border-color:#CBDBFB}
+  .verdict.warn{background:var(--amber-soft);border-color:#F0DDA8}
+  .verdict .v-head{font-size:16px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+  .verdict .v-body{font-size:13.5px;color:var(--ink);line-height:1.5}
+  .kpis{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .kpi{flex:1;min-width:110px;background:rgba(255,255,255,.6);border-radius:10px;padding:10px 12px}
+  .kpi .k-l{font-size:11px;color:var(--ink-soft);font-weight:600}
+  .kpi .k-v{font-size:17px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+
+  /* metas */
+  .meta{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+  .meta .m-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .meta .m-name{font-weight:700;font-size:14.5px}
+  .meta .m-obj{font-size:13px;color:var(--ink-soft);font-weight:600}
+  .pbar{height:8px;border-radius:20px;background:var(--bg);overflow:hidden;margin:10px 0 8px}
+  .pbar i{display:block;height:100%;background:var(--green)}
+  .meta .m-info{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  .meta .m-info b{color:var(--ink)}
+
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+  .cfg-row{display:flex;gap:10px;align-items:flex-end}
+  .cfg-row > div{flex:1}
+  details.cfg{margin-top:4px}
+  details.cfg summary{cursor:pointer;font-size:12.5px;color:var(--ink-soft);font-weight:600;list-style:none}
+  details.cfg summary::-webkit-details-marker{display:none}
+  details.cfg summary::before{content:"⚙ ";}
+  .cfg-body{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Mi <span>Plata</span></h1>
+    <div class="month" id="monthLabel"></div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="mes" class="active">Mi mes</button>
+    <button data-tab="pago">¿Cómo lo pago?</button>
+    <button data-tab="metas">Mis metas</button>
+    <button data-tab="evolucion">Evolución</button>
+  </nav>
+
+  <!-- ============ MI MES ============ -->
+  <section class="view active" id="mes">
+    <div class="card hero">
+      <div class="label">Te queda libre este mes</div>
+      <div class="big num" id="disponible">$0</div>
+      <div class="sub" id="disponibleSub"></div>
+      <div class="bar" id="bar">
+        <i class="fijos" id="barFijos" style="width:0"></i>
+        <i class="var" id="barVar" style="width:0"></i>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#0E9F6E"></i>Libre</span>
+        <span><i class="dot" style="background:#94A3B8"></i>Gastos fijos</span>
+        <span><i class="dot" style="background:#E8A317"></i>Gastos del mes</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ingreso mensual</h2>
+      <label class="field" for="ingreso">¿Cuánto entra por mes? (sueldo + lo que suma La Milanguita)</label>
+      <input type="text" inputmode="numeric" id="ingreso" placeholder="Ej: 1.200.000">
+    </div>
+
+    <div class="card">
+      <h2>Gastos fijos <span class="tag" id="fijosTag">$0</span></h2>
+      <p class="hint" style="margin-top:-6px;margin-bottom:8px">Los que se repiten todos los meses: alquiler, servicios, cuotas, seguros, suscripciones.</p>
+      <ul class="list" id="fijosList"></ul>
+      <div class="add-row">
+        <input class="name" id="fijoNom" placeholder="Nombre (ej: Alquiler)">
+        <input class="amt num" id="fijoMonto" inputmode="numeric" placeholder="Monto">
+        <button class="btn primary sm" id="addFijo">Agregar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gastos del mes <span class="tag" id="varTag">$0</span></h2>
+      <p class="hint" style="margin-top:-6px;margin-bottom:8px">Los que van saliendo día a día: nafta, compras, salidas, imprevistos.</p>
+      <ul class="list" id="varList"></ul>
+      <div class="add-row">
+        <input class="name" id="varNom" placeholder="Nombre (ej: Nafta)">
+        <input class="amt num" id="varMonto" inputmode="numeric" placeholder="Monto">
+        <button class="btn primary sm" id="addVar">Agregar</button>
+      </div>
+      <button class="btn ghost sm" id="resetVar" style="margin-top:12px">Empezar mes nuevo (borrar gastos del mes)</button>
+    </div>
+  </section>
+
+  <!-- ============ COMO LO PAGO ============ -->
+  <section class="view" id="pago">
+    <div class="card">
+      <h2>¿Contado o en cuotas?</h2>
+      <p class="hint" style="margin-top:-6px;margin-bottom:14px">Cargá el precio contado y el plan en cuotas. Te digo cuál te conviene <b>en plata de hoy</b>, teniendo en cuenta la inflación y lo que rendiría tu plata si la dejás quieta.</p>
+
+      <label class="field" for="compraNom">¿Qué querés comprar?</label>
+      <input id="compraNom" placeholder="Ej: Heladera nueva">
+
+      <div class="row" style="margin-top:14px">
+        <div>
+          <label class="field" for="precioContado">Precio contado / débito</label>
+          <input class="num" id="precioContado" inputmode="numeric" placeholder="$">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <div>
+          <label class="field" for="nCuotas">Cantidad de cuotas</label>
+          <input class="num" id="nCuotas" inputmode="numeric" placeholder="Ej: 12">
+        </div>
+        <div>
+          <label class="field" for="valorCuota">Valor de cada cuota</label>
+          <input class="num" id="valorCuota" inputmode="numeric" placeholder="$">
+        </div>
+      </div>
+
+      <details class="cfg" style="margin-top:16px">
+        <summary>Supuestos (inflación y rendimiento)</summary>
+        <div class="cfg-body">
+          <div class="cfg-row">
+            <div>
+              <label class="field" for="inflacion">Inflación mensual estimada (%)</label>
+              <input class="num" id="inflacion" inputmode="decimal" placeholder="2.0">
+            </div>
+            <div>
+              <label class="field" for="rendimiento">Rinde mensual de tu plata (%)</label>
+              <input class="num" id="rendimiento" inputmode="decimal" placeholder="2.0">
+            </div>
+          </div>
+          <p class="hint">El "rinde" es lo que te daría por mes dejar la plata en un plazo fijo o billetera (Mercado Pago, Ualá, etc). Ajustá estos dos números al dato de hoy; se guardan solos.</p>
+        </div>
+      </details>
+
+      <button class="btn green" id="analizar" style="margin-top:16px;width:100%">Analizar</button>
+      <div id="verdictBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ METAS ============ -->
+  <section class="view" id="metas">
+    <div class="card">
+      <h2>Ponete una meta</h2>
+      <p class="hint" style="margin-top:-6px;margin-bottom:14px">Un viaje, un producto, un colchón de emergencia. Te calculo cuánto ahorrar por mes y si te da con lo que te queda libre.</p>
+      <label class="field" for="metaNom">¿Qué querés alcanzar?</label>
+      <input id="metaNom" placeholder="Ej: Viaje a Brasil">
+      <div class="row" style="margin-top:14px">
+        <div>
+          <label class="field" for="metaObj">¿Cuánto necesitás?</label>
+          <input class="num" id="metaObj" inputmode="numeric" placeholder="$">
+        </div>
+        <div>
+          <label class="field" for="metaFecha">¿Para cuándo?</label>
+          <input type="month" id="metaFecha">
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div>
+          <label class="field" for="metaFondoInicial">¿Ya tenés algo guardado para esto? (opcional)</label>
+          <input class="num" id="metaFondoInicial" inputmode="numeric" placeholder="$">
+        </div>
+        <div>
+          <label class="field" for="metaFondoOrigen">¿De dónde sale esa plata?</label>
+          <input id="metaFondoOrigen" placeholder="Ej: Aguinaldo, ahorro previo...">
+        </div>
+      </div>
+      <button class="btn primary" id="addMeta" style="margin-top:14px;width:100%">Crear meta</button>
+    </div>
+    <div id="metasList"></div>
+  </section>
+
+  <!-- ============ EVOLUCIÓN ============ -->
+  <section class="view" id="evolucion">
+    <div class="card">
+      <h2>Cómo veniste mes a mes</h2>
+      <p class="hint" style="margin-top:-6px;margin-bottom:14px">Cada vez que tocás "Empezar mes nuevo" en la pestaña "Mi mes", queda registrada una foto de ese mes acá.</p>
+      <div id="evolucionResumen"></div>
+      <div id="evolucionList" style="margin-top:16px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Respaldo y otros dispositivos</h2>
+      <p class="hint" style="margin-top:-6px;margin-bottom:14px">Los datos viven solo en este navegador. Descargalos para tener un respaldo, o para pasarlos a otro dispositivo (ej: del celu a la compu). Importar un archivo reemplaza los datos actuales de acá.</p>
+      <div class="row">
+        <button class="btn primary" id="exportarBtn" style="width:100%">⬇ Descargar mis datos</button>
+        <button class="btn ghost" id="importarBtn" style="width:100%">⬆ Importar datos</button>
+      </div>
+      <input type="file" id="importarInput" accept="application/json" style="display:none">
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- almacenamiento (funciona acá y guardado en tu escritorio) ---------- */
+const store = {
+  async get(k){
+    if (typeof window!=="undefined" && window.storage){
+      try{const r=await window.storage.get(k);return r?JSON.parse(r.value):null;}catch(e){return null;}
+    }
+    try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}
+  },
+  async set(k,val){
+    const s=JSON.stringify(val);
+    if (typeof window!=="undefined" && window.storage){
+      try{await window.storage.set(k,s);return;}catch(e){}
+    }
+    try{localStorage.setItem(k,s);}catch(e){}
+  }
+};
+const KEY="miplata:data";
+
+let state={
+  ingreso:0, fijos:[], variables:[], metas:[], historial:[],
+  cfg:{inflacion:2.0, rendimiento:2.0}
+};
+
+const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Math.round(n||0));
+const parseNum=s=>{ if(typeof s==="number")return s; if(!s)return 0;
+  return parseFloat(String(s).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'))||0; };
+const uid=()=>Math.random().toString(36).slice(2,9);
+async function save(){ await store.set(KEY,state); }
+
+/* ---------- cálculos ---------- */
+function totFijos(){return state.fijos.reduce((a,b)=>a+b.monto,0);}
+function totVar(){return state.variables.reduce((a,b)=>a+b.monto,0);}
+function disponible(){return state.ingreso-totFijos()-totVar();}
+
+/* ---------- historial mensual ---------- */
+function guardarFotoMes(){
+  const foto={
+    id:uid(),
+    mes:new Date().toLocaleDateString('es-AR',{month:'long',year:'numeric'}),
+    fecha:Date.now(),
+    ingreso:state.ingreso,
+    fijos:totFijos(),
+    variable:totVar(),
+    disponible:disponible()
+  };
+  state.historial.push(foto);
+}
+
+/* ---------- render Mi mes ---------- */
+function renderMes(){
+  const disp=disponible(), ing=state.ingreso, f=totFijos(), v=totVar();
+  const el=document.getElementById('disponible');
+  el.textContent=fmt(disp);
+  el.className='big num '+(disp>=0?'pos':'neg');
+
+  // por día
+  const now=new Date();
+  const diasMes=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const diaHoy=now.getDate();
+  const diasRest=Math.max(diasMes-diaHoy+1,1);
+  const sub=document.getElementById('disponibleSub');
+  if(ing>0){
+    sub.textContent = disp>=0
+      ? `≈ ${fmt(disp/diasRest)} por día hasta fin de mes (${diasRest} días)`
+      : `Estás gastando ${fmt(-disp)} más de lo que entra. Ojo.`;
+  }else{ sub.textContent="Cargá tu ingreso mensual abajo para arrancar."; }
+
+  // barra
+  const base=Math.max(ing,f+v,1);
+  document.getElementById('barFijos').style.width=(f/base*100)+'%';
+  document.getElementById('barVar').style.width=(v/base*100)+'%';
+
+  document.getElementById('fijosTag').textContent=fmt(f);
+  document.getElementById('varTag').textContent=fmt(v);
+  renderList('fijosList',state.fijos,'fijos',false);
+  renderList('varList',state.variables,'variables',true);
+}
+function renderList(id,arr,kind,withDate){
+  const ul=document.getElementById(id); ul.innerHTML='';
+  if(!arr.length){ ul.innerHTML='<li class="empty">Todavía no cargaste nada acá.</li>'; return; }
+  arr.forEach(item=>{
+    const li=document.createElement('li');
+    const date = withDate && item.ts ? `<span class="li-date">${new Date(item.ts).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})} · ${new Date(item.ts).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span>`:'';
+    li.innerHTML=`<span class="li-name">${escapeHtml(item.nombre)}</span>${date}
+      <span class="li-amt num">${fmt(item.monto)}</span>
+      <button class="x" title="Borrar">×</button>`;
+    li.querySelector('.x').onclick=async()=>{
+      state[kind]=state[kind].filter(x=>x.id!==item.id); await save(); renderMes();
+    };
+    ul.appendChild(li);
+  });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---------- ¿Cómo lo pago? ---------- */
+function analizar(){
+  const nombre=document.getElementById('compraNom').value.trim()||"eso";
+  const contado=parseNum(document.getElementById('precioContado').value);
+  const n=Math.round(parseNum(document.getElementById('nCuotas').value));
+  const cuota=parseNum(document.getElementById('valorCuota').value);
+  const r=(state.cfg.rendimiento||0)/100;
+  const box=document.getElementById('verdictBox');
+
+  if(contado<=0 || n<=0 || cuota<=0){
+    box.innerHTML=`<div class="verdict warn"><div class="v-head">Faltan datos</div>
+      <div class="v-body">Cargá el precio contado, la cantidad de cuotas y el valor de cada cuota para que pueda comparar.</div></div>`;
+    return;
+  }
+
+  const totalCuotas=n*cuota;
+  // valor presente de pagar la cuota mes a mes, descontado a tu rendimiento
+  let pv=0; for(let k=1;k<=n;k++){ pv+=cuota/Math.pow(1+r,k); }
+  const recargo=(totalCuotas/contado-1)*100;            // sobreprecio nominal de las cuotas
+  const diff=contado-pv;                                 // >0 => cuotas conviene, en plata de hoy
+  const disp=disponible();
+  const pesoCuota=disp>0?(cuota/disp*100):null;          // cuánto se come del disponible mensual
+
+  let cls, head, body;
+  if(diff>0){
+    cls='go';
+    head=`Pagalo en cuotas 👍`;
+    body=`Aunque en total pagás <b>${fmt(totalCuotas)}</b> (${recargo>=0?'+':''}${recargo.toFixed(0)}% sobre el contado), como tu plata rinde y hay inflación, financiarlo te conviene: equivale a <b>${fmt(pv)}</b> de hoy. Ganás cerca de <b>${fmt(diff)}</b> en plata de hoy contra pagarlo al contado. Dejá la plata rindiendo y pagá cuota a cuota.`;
+  }else{
+    cls='cash';
+    head=`Pagalo al contado 👍`;
+    body=`Las cuotas te salen <b>${fmt(pv)}</b> de hoy contra <b>${fmt(contado)}</b> del contado: financiar te cuesta ~<b>${fmt(-diff)}</b> de más. El recargo (${recargo.toFixed(0)}%) le gana a lo que rendiría tu plata. Si tenés el efectivo, contado.`;
+  }
+
+  let extra='';
+  if(pesoCuota!==null){
+    const flag = pesoCuota>35;
+    extra=`<div class="v-body" style="margin-top:10px${flag?';color:#B45309;font-weight:600':''}">
+      ${flag?'⚠️ ':''}La cuota de ${fmt(cuota)} se come el <b>${pesoCuota.toFixed(0)}%</b> de lo que te queda libre por mes${flag?'. Es bastante: te deja poco margen para imprevistos.':'.'}</div>`;
+  }
+  if(disp>0 && contado>disp){
+    extra+=`<div class="v-body" style="margin-top:8px;color:#B45309">⚠️ Pagarlo contado (${fmt(contado)}) es más de lo que te queda libre este mes (${fmt(disp)}): tendrías que usar ahorros.</div>`;
+  }
+
+  box.innerHTML=`<div class="verdict ${cls}">
+    <div class="v-head">${head}</div>
+    <div class="v-body">Para <b>${escapeHtml(nombre)}</b>: ${body}</div>
+    ${extra}
+    <div class="kpis">
+      <div class="kpi"><div class="k-l">Contado</div><div class="k-v num">${fmt(contado)}</div></div>
+      <div class="kpi"><div class="k-l">Total en ${n} cuotas</div><div class="k-v num">${fmt(totalCuotas)}</div></div>
+      <div class="kpi"><div class="k-l">Cuotas en plata de hoy</div><div class="k-v num">${fmt(pv)}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Metas ---------- */
+function mesesEntre(fechaStr){
+  if(!fechaStr) return 1;
+  const [y,m]=fechaStr.split('-').map(Number);
+  const target=new Date(y,m-1,1), now=new Date();
+  const meses=(target.getFullYear()-now.getFullYear())*12+(target.getMonth()-now.getMonth());
+  return Math.max(meses,1);
+}
+function totalAportes(meta){ return (meta.aportes||[]).reduce((a,b)=>a+b.monto,0); }
+
+function renderMetas(){
+  const cont=document.getElementById('metasList'); cont.innerHTML='';
+  const promReciente=promedioHistorico(3);
+  const disp = promReciente ? promReciente.disponible : disponible();
+  const fuenteTxt = promReciente
+    ? `tu promedio de los últimos ${promReciente.cantidad} ${promReciente.cantidad===1?'mes':'meses'} (${fmt(disp)})`
+    : `lo que te queda libre este mes (${fmt(disp)})`;
+  if(!state.metas.length){
+    cont.innerHTML='<div class="card"><div class="empty" style="text-align:center">Todavía no tenés metas. Creá una arriba 👆</div></div>';
+    return;
+  }
+  state.metas.forEach(meta=>{
+    const ahorrado=totalAportes(meta);
+    const meses=mesesEntre(meta.fecha);
+    const restante=Math.max(meta.objetivo-ahorrado,0);
+    const reqMes=restante/meses;
+    const prog=meta.objetivo>0?Math.min(ahorrado/meta.objetivo*100,100):0;
+    let info;
+    if(disp>0){
+      if(reqMes<=disp){
+        const sobra=disp-reqMes;
+        info=`Necesitás guardar <b>${fmt(reqMes)}/mes</b> durante ${meses} ${meses===1?'mes':'meses'}. Con ${fuenteTxt} <b>llegás</b>, y hasta te sobran ${fmt(sobra)}.`;
+      }else{
+        const falta=reqMes-disp;
+        const mesesReal=Math.ceil(restante/disp);
+        info=`Para llegar a tiempo tendrías que guardar <b>${fmt(reqMes)}/mes</b>, pero con ${fuenteTxt} no te alcanza. Te faltan ${fmt(falta)}/mes. Al ritmo actual llegarías en <b>~${mesesReal} meses</b>.`;
+      }
+    }else{
+      info=`Cargá tu ingreso y gastos en "Mi mes" para saber si te da. Necesitás juntar ${fmt(restante)}.`;
+    }
+    const aportesHtml = (meta.aportes||[]).length
+      ? `<ul class="list" style="margin-top:8px">${meta.aportes.map(a=>`
+          <li>
+            <span class="li-name">${escapeHtml(a.origen)}</span>
+            <span class="li-date">${new Date(a.fecha).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})}</span>
+            <span class="li-amt num">${fmt(a.monto)}</span>
+            <button class="x delAporte" data-id="${a.id}" title="Borrar">×</button>
+          </li>`).join('')}</ul>`
+      : '';
+    const card=document.createElement('div');
+    card.className='card';
+    card.style.marginBottom='0';
+    card.innerHTML=`<div class="meta" style="border:0;padding:0;margin:0">
+      <div class="m-top">
+        <span class="m-name">${escapeHtml(meta.nombre)}</span>
+        <span class="m-obj num">${fmt(ahorrado)} / ${fmt(meta.objetivo)}</span>
+      </div>
+      <div class="pbar"><i style="width:${prog}%"></i></div>
+      <div class="m-info">${info}</div>
+      ${aportesHtml}
+      <div class="add-row" style="margin-top:12px">
+        <input class="name aportOrigen" placeholder="Origen (ej: Aguinaldo)">
+        <input class="amt num addAhorro" inputmode="numeric" placeholder="$">
+        <button class="btn green sm doAhorro">Guardé plata</button>
+      </div>
+      <button class="btn ghost sm delMeta" style="margin-top:8px;width:100%">Borrar meta</button>
+    </div>`;
+    card.querySelector('.doAhorro').onclick=async()=>{
+      const inp=card.querySelector('.addAhorro');
+      const origenInp=card.querySelector('.aportOrigen');
+      const val=parseNum(inp.value);
+      if(val>0){
+        meta.aportes=meta.aportes||[];
+        meta.aportes.push({id:uid(),monto:val,origen:origenInp.value.trim()||'Ahorro',fecha:Date.now()});
+        await save(); renderMetas();
+      }
+    };
+    card.querySelectorAll('.delAporte').forEach(btn=>{
+      btn.onclick=async()=>{
+        meta.aportes=(meta.aportes||[]).filter(a=>a.id!==btn.dataset.id);
+        await save(); renderMetas();
+      };
+    });
+    card.querySelector('.delMeta').onclick=async()=>{
+      state.metas=state.metas.filter(x=>x.id!==meta.id); await save(); renderMetas();
+    };
+    cont.appendChild(card);
+  });
+}
+
+/* ---------- Evolución ---------- */
+function promedioHistorico(n){
+  // promedio de ingreso y disponible sobre los últimos "n" meses cerrados (o todos, si no se pasa n)
+  const historial=[...state.historial].sort((a,b)=>a.fecha-b.fecha);
+  const arr = n ? historial.slice(-n) : historial;
+  if(!arr.length) return null;
+  return {
+    ingreso: arr.reduce((a,m)=>a+m.ingreso,0)/arr.length,
+    disponible: arr.reduce((a,m)=>a+m.disponible,0)/arr.length,
+    cantidad: arr.length
+  };
+}
+
+function renderEvolucion(){
+  const cont=document.getElementById('evolucionList');
+  const resumenCont=document.getElementById('evolucionResumen');
+  const historial=[...state.historial].sort((a,b)=>a.fecha-b.fecha); // del más viejo al más nuevo
+  if(!historial.length){
+    resumenCont.innerHTML='';
+    cont.innerHTML='<div class="empty">Todavía no cerraste ningún mes. Cuando toques "Empezar mes nuevo" en "Mi mes", acá vas a ver tu evolución.</div>';
+    return;
+  }
+  const prom=promedioHistorico();
+  const totalAhorro=historial.reduce((a,m)=>a+m.disponible,0);
+  resumenCont.innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="k-l">Ingreso promedio/mes</div><div class="k-v num">${fmt(prom.ingreso)}</div></div>
+      <div class="kpi"><div class="k-l">Te sobró en promedio</div><div class="k-v num">${fmt(prom.disponible)}</div></div>
+      <div class="kpi"><div class="k-l">Ahorro potencial acumulado</div><div class="k-v num">${fmt(totalAhorro)}</div></div>
+    </div>
+    <p class="hint" style="margin-top:10px">Calculado sobre ${prom.cantidad} ${prom.cantidad===1?'mes cerrado':'meses cerrados'}.</p>
+  `;
+  cont.innerHTML='';
+  historial.forEach((mes,i)=>{
+    const anterior=historial[i-1];
+    let comparacion='';
+    if(anterior){
+      const delta=mes.disponible-anterior.disponible;
+      if(delta>0){
+        comparacion=`<div class="v-body" style="margin-top:6px;color:#0E9F6E;font-weight:600">▲ Te sobró ${fmt(delta)} más que en ${anterior.mes}</div>`;
+      }else if(delta<0){
+        comparacion=`<div class="v-body" style="margin-top:6px;color:#B45309;font-weight:600">▼ Te sobró ${fmt(-delta)} menos que en ${anterior.mes}</div>`;
+      }else{
+        comparacion=`<div class="v-body" style="margin-top:6px;color:var(--ink-soft)">Igual que en ${anterior.mes}</div>`;
+      }
+    }
+    const div=document.createElement('div');
+    div.className='meta';
+    div.innerHTML=`
+      <div class="m-top">
+        <span class="m-name">${mes.mes}</span>
+        <span class="m-obj num">${fmt(mes.disponible)} libre</span>
+      </div>
+      <div class="m-info" style="margin-top:8px">
+        Ingreso: <b>${fmt(mes.ingreso)}</b> · Fijos: <b>${fmt(mes.fijos)}</b> · Gastos del mes: <b>${fmt(mes.variable)}</b>
+      </div>
+      ${comparacion}
+    `;
+    cont.appendChild(div);
+  });
+}
+
+/* ---------- respaldo (exportar / importar) ---------- */
+function exportarDatos(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const fecha=new Date().toISOString().slice(0,10); // ej: 2026-07-04
+  a.href=url;
+  a.download=`mi-plata-${fecha}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importarDatos(file){
+  const texto=await file.text();
+  let datos;
+  try{
+    datos=JSON.parse(texto);
+  }catch(e){
+    alert('Ese archivo no se pudo leer. Tiene que ser un .json exportado desde esta misma app.');
+    return;
+  }
+  if(!confirm('Esto va a reemplazar todos los datos actuales por los del archivo importado. ¿Seguro?')) return;
+
+  state={...state,...datos,cfg:{...state.cfg,...(datos.cfg||{})}};
+  // migración: por si el archivo importado tiene metas con el formato viejo (ahorrado suelto)
+  state.metas.forEach(meta=>{
+    if(!meta.aportes){
+      meta.aportes = meta.ahorrado>0 ? [{id:uid(),monto:meta.ahorrado,origen:'Ahorro previo',fecha:Date.now()}] : [];
+    }
+  });
+  await save();
+
+  // reflejar los datos importados en los inputs
+  document.getElementById('ingreso').value = state.ingreso ? new Intl.NumberFormat('es-AR').format(state.ingreso) : '';
+  document.getElementById('inflacion').value = state.cfg.inflacion;
+  document.getElementById('rendimiento').value = state.cfg.rendimiento;
+  renderMes(); renderMetas(); renderEvolucion();
+  alert('Listo, se importaron los datos.');
+}
+
+/* ---------- eventos ---------- */
+function bind(){
+  // tabs
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById(b.dataset.tab).classList.add('active');
+    };
+  });
+
+  // ingreso
+  const ingInput=document.getElementById('ingreso');
+  ingInput.addEventListener('input',async()=>{ state.ingreso=parseNum(ingInput.value); await save(); renderMes(); renderMetas(); });
+
+  // agregar fijo
+  const addFijo=async()=>{
+    const nom=document.getElementById('fijoNom'), mto=document.getElementById('fijoMonto');
+    const m=parseNum(mto.value); if(!nom.value.trim()||m<=0)return;
+    state.fijos.push({id:uid(),nombre:nom.value.trim(),monto:m});
+    nom.value='';mto.value=''; await save(); renderMes(); renderMetas(); nom.focus();
+  };
+  document.getElementById('addFijo').onclick=addFijo;
+  document.getElementById('fijoMonto').addEventListener('keydown',e=>{if(e.key==='Enter')addFijo();});
+
+  // agregar variable
+  const addVar=async()=>{
+    const nom=document.getElementById('varNom'), mto=document.getElementById('varMonto');
+    const m=parseNum(mto.value); if(!nom.value.trim()||m<=0)return;
+    state.variables.push({id:uid(),nombre:nom.value.trim(),monto:m,ts:Date.now()});
+    nom.value='';mto.value=''; await save(); renderMes(); renderMetas(); nom.focus();
+  };
+  document.getElementById('addVar').onclick=addVar;
+  document.getElementById('varMonto').addEventListener('keydown',e=>{if(e.key==='Enter')addVar();});
+
+  document.getElementById('resetVar').onclick=async()=>{
+    if(confirm('¿Borrar todos los gastos del mes? (los fijos quedan)')){
+      guardarFotoMes();
+      state.variables=[]; await save(); renderMes(); renderMetas(); renderEvolucion();
+    }
+  };
+
+  // pago
+  document.getElementById('analizar').onclick=analizar;
+  const inf=document.getElementById('inflacion'), ren=document.getElementById('rendimiento');
+  inf.addEventListener('input',async()=>{ state.cfg.inflacion=parseFloat(inf.value.replace(',','.'))||0; await save(); });
+  ren.addEventListener('input',async()=>{ state.cfg.rendimiento=parseFloat(ren.value.replace(',','.'))||0; await save(); });
+
+  // metas
+  document.getElementById('addMeta').onclick=async()=>{
+    const nom=document.getElementById('metaNom'), obj=document.getElementById('metaObj'), fe=document.getElementById('metaFecha');
+    const fi=document.getElementById('metaFondoInicial'), fo=document.getElementById('metaFondoOrigen');
+    const o=parseNum(obj.value); if(!nom.value.trim()||o<=0){alert('Poné un nombre y un monto para la meta.');return;}
+    const aportes=[];
+    const montoInicial=parseNum(fi.value);
+    if(montoInicial>0){
+      aportes.push({id:uid(),monto:montoInicial,origen:fo.value.trim()||'Fondo inicial',fecha:Date.now()});
+    }
+    state.metas.push({id:uid(),nombre:nom.value.trim(),objetivo:o,fecha:fe.value,aportes});
+    nom.value='';obj.value='';fe.value='';fi.value='';fo.value=''; await save(); renderMetas();
+  };
+
+  // respaldo
+  document.getElementById('exportarBtn').onclick=exportarDatos;
+  const importarInput=document.getElementById('importarInput');
+  document.getElementById('importarBtn').onclick=()=>importarInput.click();
+  importarInput.addEventListener('change',async()=>{
+    if(importarInput.files[0]) await importarDatos(importarInput.files[0]);
+    importarInput.value=''; // para poder importar el mismo archivo de nuevo si hace falta
+  });
+}
+
+/* ---------- init ---------- */
+(async function init(){
+  document.getElementById('monthLabel').textContent =
+    new Date().toLocaleDateString('es-AR',{month:'long',year:'numeric'}).replace(/^\w/,c=>c.toUpperCase());
+  const saved=await store.get(KEY);
+  if(saved) state={...state,...saved,cfg:{...state.cfg,...(saved.cfg||{})}};
+  // migración: metas viejas tenían "ahorrado" como número suelto, ahora usan "aportes"
+  state.metas.forEach(meta=>{
+    if(!meta.aportes){
+      meta.aportes = meta.ahorrado>0 ? [{id:uid(),monto:meta.ahorrado,origen:'Ahorro previo',fecha:Date.now()}] : [];
+    }
+  });
+  // reflejar en inputs
+  if(state.ingreso) document.getElementById('ingreso').value=new Intl.NumberFormat('es-AR').format(state.ingreso);
+  document.getElementById('inflacion').value=state.cfg.inflacion;
+  document.getElementById('rendimiento').value=state.cfg.rendimiento;
+  bind(); renderMes(); renderMetas(); renderEvolucion();
+})();
+</script>
+</body>
+</html>
